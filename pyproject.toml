@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=65.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "peereval-debiaser"
+version = "1.0.0"
+description = "Spectral and block-homophily thresholds, identifiability diagnostics, and bias-decomposed hypergraph MLE for endogenous peer-evaluation graphs (DOI: 10.5281/zenodo.25691791)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
+[project.scripts]
+peereval-debiaser = "peereval_debiaser.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["peereval_debiaser*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

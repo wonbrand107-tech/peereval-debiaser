@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeerEval Debiaser — Spectral &amp; Block-Homophily Rank Recovery Suite</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --blue: #0072B2;
+      --blue-soft: #e0f2fe;
+      --orange: #D55E00;
+      --orange-soft: #ffedd5;
+      --green: #009E73;
+      --green-soft: #dcfce7;
+      --purple: #9333ea;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header.topbar {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 22px 28px;
+      border-bottom: 3px solid var(--blue);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: #94a3b8;
+    }
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-family: var(--mono);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .pill.accent {
+      background: rgba(0, 158, 115, 0.22);
+      border-color: rgba(0, 158, 115, 0.55);
+      color: #a7f3d0;
+    }
+
+    main.container {
+      max-width: 1320px;
+      margin: 22px auto 48px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-subtle);
+      font-weight: 600;
+    }
+    .kpi-val {
+      margin-top: 4px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-family: var(--mono);
+      color: var(--ink);
+    }
+    .kpi-note {
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    section.panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 16px 22px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .panel-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+    .panel-body {
+      padding: 20px 22px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .control-group {
+      margin-bottom: 13px;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .control-readout {
+      font-family: var(--mono);
+      color: var(--blue);
+      font-weight: 700;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    button.btn {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    button.btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    button.btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+    button.btn.primary:hover {
+      background: #035d91;
+    }
+    button.btn.active-tab {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .verdict-banner {
+      padding: 12px 15px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .verdict-ok {
+      background: var(--green-soft);
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+    .verdict-warn {
+      background: var(--orange-soft);
+      color: #9a3412;
+      border-color: #fdba74;
+    }
+    .verdict-err {
+      background: var(--red-soft);
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .metric-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .metric-mini-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .metric-mini {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .metric-mini-k {
+      font-size: 0.72rem;
+      color: var(--ink-subtle);
+      font-weight: 600;
+    }
+    .metric-mini-v {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .canvas-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 8px;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+    }
+
+    textarea.vote-input {
+      width: 100%;
+      min-height: 205px;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      padding: 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #fcfdff;
+      color: var(--ink);
+      resize: vertical;
+    }
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px dashed var(--blue);
+      background: var(--blue-soft);
+      color: #075985;
+      cursor: pointer;
+    }
+    .file-label input[type="file"] {
+      display: none;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    table.data-table th,
+    table.data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    table.data-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    table.data-table td.num,
+    table.data-table th.num {
+      text-align: right;
+      font-family: var(--mono);
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.73rem;
+      font-family: var(--mono);
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .tag.up {
+      background: var(--green-soft);
+      color: #065f46;
+    }
+    .tag.down {
+      background: var(--orange-soft);
+      color: #9a3412;
+    }
+
+    .status-note {
+      margin-top: 8px;
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+    }
+    footer.foot {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--ink-subtle);
+      padding: 12px 20px 30px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="brand-title">PeerEval Debiaser — Spectral &amp; Block-Homophily Rank Recovery</h1>
+        <p class="brand-sub">Zero-Backend Phase-Boundary Simulator, Live Browser Hypergraph MLE Debiaser &amp; 944K Real-Data Proof Explorer</p>
+      </div>
+      <div class="meta-pills">
+        <span class="pill accent">Lean 4.37.1 Verified (61 Decls, 0 sorry)</span>
+        <span class="pill">DOI: 10.5281/zenodo.25691791</span>
+        <span class="pill">Zero Backend / Offline-Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Executive Real-Data KPI Strip (100% Verbatim Synced with benchmarks/peereval_proof.json) -->
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label">Real Dataset 1 (IBM 900K)</div>
+        <div class="kpi-val">939,499 rows</div>
+        <div class="kpi-note">858,099 decisive · Pooled non-self β̂ = +0.2440 nats (95% prompt CI [0.2246, 0.2639])</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Asymmetric Panel Inversion</div>
+        <div class="kpi-val">52.69% → 18.22%</div>
+        <div class="kpi-note">80:20 Alibaba/Qwen prompt splits: PeerEval-PRD 52.69%, RC-Mask 42.95%, bd_mle (BD-MLE+Pos) 18.22%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Real Dataset 2 (Holdout Jury)</div>
+        <div class="kpi-val">4,196 votes</div>
+        <div class="kpi-note">K=n=7 Theorem 1(b) rank 14/15→14/14 · 5-fold CV log-loss 0.5673 (1st)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">10× Sample Paradox (M=72,000)</div>
+        <div class="kpi-val">0.00% vs 98.39%</div>
+        <div class="kpi-note">At τ=0.15 &lt; τ_c=0.771 (100 seeds): RC-Mask 98.39% (baselines 97.04%–98.45%); BD-MLE 0.00%</div>
+      </div>
+    </div>
+
+    <!-- PANEL 1: Real-Time Phase-Boundary Simulator -->
+    <section class="panel" id="panel-simulator">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">1. Real-Time R_bias^mask, τ_c &amp; γ_{c,0} Phase-Boundary Simulator (Theorems 1a &amp; 4)</h2>
+          <p class="panel-subtitle">Click anywhere on the (τ, β) phase plane or drag sliders to inspect residual inversion after 100% self-preference masking.</p>
+        </div>
+        <div class="btn-row" id="sim-presets"></div>
+      </div>
+      <div class="panel-body">
+        <div class="grid-2">
+          <div>
+            <div class="control-group">
+              <div class="control-label"><span>Minority Block Size (n_a)</span><span class="control-readout" id="val-na">6</span></div>
+              <input type="range" id="sl-na" min="1" max="30" step="1" value="6" />
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>Majority Block Size (n_b)</span><span class="control-readout" id="val-nb">22</span></div>
+              <input type="range" id="sl-nb" min="2" max="50" step="1" value="22" />
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>Third-Party Neutral Judges (n_neutral)</span><span class="control-readout" id="val-nneut">20</span></div>
+              <input type="range" id="sl-nneut" min="0" max="60" step="1" value="20" />
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>Block Homophily β (nats)</span><span class="control-readout" id="val-beta">0.90</span></div>
+              <input type="range" id="sl-beta" min="0.00" max="2.20" step="0.01" value="0.90" />
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>Cross-Block Density Ratio τ = p_out / p_in</span><span class="control-readout" id="val-tau">0.30</span></div>
+              <input type="range" id="sl-tau" min="0.02" max="1.80" step="0.01" value="0.30" />
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>True Quality Gap Δ = θ̄*_a − θ̄*_b (nats)</span><span class="control-readout" id="val-delta">0.36</span></div>
+              <input type="range" id="sl-delta" min="0.04" max="0.90" step="0.01" value="0.36" />
+            </div>
+            <p class="status-note">Setting n_neutral = 0 triggers Theorem 1(a) two-bloc (K = 2) impossibility: τ cancels identically and R_bias^mask = +∞.</p>
+          </div>
+
+          <div>
+            <div id="sim-verdict" class="verdict-banner verdict-warn"></div>
+            <div class="metric-mini-grid">
+              <div class="metric-mini">
+                <div class="metric-mini-k">R_bias^mask(τ)</div>
+                <div class="metric-mini-v" id="out-rbias">—</div>
+              </div>
+              <div class="metric-mini">
+                <div class="metric-mini-k">Critical τ_c (R_bias=1)</div>
+                <div class="metric-mini-v" id="out-tauc">—</div>
+              </div>
+              <div class="metric-mini">
+                <div class="metric-mini-k">Critical β_crit(τ)</div>
+                <div class="metric-mini-v" id="out-betac">—</div>
+              </div>
+              <div class="metric-mini">
+                <div class="metric-mini-k">Conformity Pitchfork γ_{c,0}</div>
+                <div class="metric-mini-v" id="out-gammac">—</div>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="phase-canvas" width="760" height="330"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: Live Browser CSV / JSON Pairwise Vote Debiaser -->
+    <section class="panel" id="panel-debiaser">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">2. Live Browser CSV / JSON Pairwise Vote Debiaser (RC-Raw, RC-Mask, BD-MLE in JS)</h2>
+          <p class="panel-subtitle">Upload or paste RFC-4180 CSV or JSON pairwise evaluations; runs Rank Centrality, Theorem 1(b) rank check, and line-search damped Newton BD-MLE locally.</p>
+        </div>
+        <div class="btn-row" id="sample-buttons"></div>
+      </div>
+      <div class="panel-body">
+        <div class="grid-2">
+          <div>
+            <textarea id="vote-textarea" class="vote-input" spellcheck="false"></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn primary" id="btn-run-debiaser">Run Browser Debiaser</button>
+              <label class="file-label">
+                Upload CSV / JSON
+                <input type="file" id="file-upload" accept=".csv,.json,.jsonl" />
+              </label>
+              <button type="button" class="btn" id="btn-export-json">Export JSON Audit</button>
+            </div>
+            <div class="status-note" id="debiaser-status"></div>
+          </div>
+
+          <div>
+            <div class="metric-mini-grid">
+              <div class="metric-mini">
+                <div class="metric-mini-k">Decisive Votes (Cells)</div>
+                <div class="metric-mini-v" id="db-votes">—</div>
+              </div>
+              <div class="metric-mini">
+                <div class="metric-mini-k">Homophily β̂ (nats)</div>
+                <div class="metric-mini-v" id="db-beta">—</div>
+              </div>
+              <div class="metric-mini">
+                <div class="metric-mini-k">1st-Slot Bias δ̂_pos</div>
+                <div class="metric-mini-v" id="db-dpos">—</div>
+              </div>
+              <div class="metric-mini">
+                <div class="metric-mini-k">Thm 1(b) Rank (+β / −β)</div>
+                <div class="metric-mini-v" id="db-rank">—</div>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>BD Rank</th>
+                    <th>Candidate</th>
+                    <th>Family / Block</th>
+                    <th class="num">BD-MLE θ̂</th>
+                    <th class="num">RC-Mask (Rank)</th>
+                    <th class="num">RC-Raw (Rank)</th>
+                    <th class="num">Rank Shift</th>
+                    <th class="num">Self-Pref α̂_k</th>
+                  </tr>
+                </thead>
+                <tbody id="debiaser-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: Interactive Real-Data & Monte Carlo Proof Explorer -->
+    <section class="panel" id="panel-realdata">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">3. Verified Real-Data &amp; Benchmark Proof Explorer (Synced Verbatim with benchmarks/peereval_proof.json)</h2>
+          <p class="panel-subtitle">Exact reproducible measurements from open-license LLM evaluation datasets (939,499 + 4,196 + 800 rows) and 100-seed Monte Carlo stress benchmarks (173.33s suite).</p>
+        </div>
+        <div class="btn-row" id="real-tabs"></div>
+      </div>
+      <div class="panel-body">
+        <div class="canvas-wrap" style="margin-bottom: 16px;">
+          <canvas id="real-canvas" width="1180" height="320"></canvas>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead id="real-thead"></thead>
+            <tbody id="real-tbody"></tbody>
+          </table>
+        </div>
+        <p class="status-note" id="real-caption"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    PeerEval Debiaser v1.0.0 · Spectral and Block-Homophily Thresholds for Latent Rank Recovery under Self-Preference and Second-Order Conformity · Zenodo DOI: 10.5281/zenodo.25691791
+  </footer>
+
+  <script>
+    "use strict";
+
+    // =========================================================================
+    // EMBEDDED VERIFIED BENCHMARK DATA (100% VERBATIM FROM peereval_proof.json)
+    // =========================================================================
+    const REAL_BENCHMARK_DATA = {
+      ibmJudges: {
+        title: "IBM 900K-Judgements (939,499 rows / 858,099 decisive) — Per-Judge Non-Self Family Homophily β̂_k (nats)",
+        caption: "Source: ibm-research/900K-Judgements (CDLA-Permissive-2.0, exact Parquet prompt-cluster & UID-cluster 1,000-resample bootstrap). Four of five judges (gpt-oss-120b, gpt-oss-20b, Qwen3-8B, DeepSeek-V3) never appear as candidates, proving positive developer-family homophily (pooled β̂ = 0.2440 nats, 95% prompt-cluster CI [0.2246, 0.2639], UID-cluster CI [0.2358, 0.2514], Wald SE 0.0046) strictly separated from direct self-preference (Qwen3-235B judge-specific α̂_total = 0.4745, excess +0.3141).",
+        unit: "nats",
+        headers: ["Judge Model", "Family", "Decisive Votes", "Non-Self Homophily Votes", "β̂_k (nats)", "95% Prompt-Cluster CI", "95% UID-Cluster CI", "Wald SE", "1st-Slot δ̂_pos,k"],
+        bars: [
+          { label: "openai/gpt-oss-120b", value: 0.3485, lo: 0.3112, hi: 0.3861, color: "#0072B2" },
+          { label: "Qwen/Qwen3-8B", value: 0.2910, lo: 0.2562, hi: 0.3267, color: "#0072B2" },
+          { label: "deepseek-ai/DeepSeek-V3", value: 0.2700, lo: 0.2111, hi: 0.3311, color: "#0072B2" },
+          { label: "Pooled 939K Common β̂", value: 0.2440, lo: 0.2246, hi: 0.2639, color: "#009E73" },
+          { label: "openai/gpt-oss-20b", value: 0.1712, lo: 0.1354, hi: 0.2064, color: "#0072B2" },
+          { label: "Qwen3-235B-A22B-2507", value: 0.1604, lo: 0.1259, hi: 0.1951, color: "#0072B2" }
+        ],
+        rows: [
+          ["openai/gpt-oss-120b", "OpenAI", "173,038", "87,997", "+0.3485", "[0.3112, 0.3861]", "[0.3334, 0.3641]", "0.0093", "+0.4610"],
+          ["Qwen/Qwen3-8B", "Alibaba/Qwen", "158,825", "58,518", "+0.2910", "[0.2562, 0.3267]", "[0.2734, 0.3065]", "0.0112", "-0.1883"],
+          ["deepseek-ai/DeepSeek-V3", "DeepSeek", "138,579", "12,302", "+0.2700", "[0.2111, 0.3311]", "[0.2354, 0.3079]", "0.0221", "+0.2265"],
+          ["openai/gpt-oss-20b", "OpenAI", "174,943", "89,197", "+0.1712", "[0.1354, 0.2064]", "[0.1565, 0.1874]", "0.0092", "+0.3309"],
+          ["Qwen/Qwen3-235B-A22B-Instruct-2507", "Alibaba/Qwen", "176,806", "52,158", "+0.1604", "[0.1259, 0.1951]", "[0.1422, 0.1786]", "0.0118", "-0.1126"],
+          ["Pooled 939K Common BD-MLE+Pos", "All 5 Judges", "858,099", "300,172", "+0.2440", "[0.2246, 0.2639]", "[0.2358, 0.2514]", "0.0046", "+0.1578"]
+        ]
+      },
+      ibmPanels: {
+        title: "IBM 900K Controlled Asymmetric Panel Splits (R=100 Disjoint 375/375 Prompt-Level Splits) — Close-Pair Inversion Rate (%)",
+        caption: "Reference ground truth fitted on 375 held-out prompts using strictly out-of-family neutral judges (disjoint from 375 evaluation prompts). Under 80:20 Alibaba/Qwen majority judging, PeerEval-PRD suffers 52.69% close-pair inversion and RC-Mask 42.95%, whereas bd_mle (Arena Common BD-MLE+Pos) cuts inversion to 18.22% (Kendall τ_K = 0.9062).",
+        unit: "%",
+        headers: ["Estimator (JSON Key)", "80:20 Alibaba/Qwen Inv.", "80:20 Alibaba/Qwen τ_K", "80:20 OpenAI Inv.", "80:20 OpenAI τ_K", "Shipped 2:2:1:0 Inv.", "Shipped 2:2:1:0 τ_K"],
+        bars: [
+          { label: "peereval_prd (Qwen 80:20)", value: 52.69, lo: 50.35, hi: 55.02, color: "#D55E00" },
+          { label: "rc_raw (Qwen 80:20)", value: 43.45, lo: 41.17, hi: 45.74, color: "#64748b" },
+          { label: "rc_masked (Qwen 80:20)", value: 42.95, lo: 40.55, hi: 45.34, color: "#D55E00" },
+          { label: "hodgerank (Qwen 80:20)", value: 42.74, lo: 40.24, hi: 45.23, color: "#9333ea" },
+          { label: "mle_masked (Qwen 80:20)", value: 41.84, lo: 39.47, hi: 44.20, color: "#9333ea" },
+          { label: "bd_mle / BD-MLE+Pos (Qwen 80:20)", value: 18.22, lo: 15.90, hi: 20.54, color: "#009E73" }
+        ],
+        rows: [
+          ["RC-Raw (rc_raw)", "43.45%", "0.8974", "56.49%", "0.7880", "28.25%", "0.8713"],
+          ["RC-Mask (rc_masked)", "42.95%", "0.8975", "57.68%", "0.7833", "23.52%", "0.8732"],
+          ["MLE-Mask (mle_masked)", "41.84%", "0.8979", "58.81%", "0.7802", "23.20%", "0.8717"],
+          ["HodgeRank (hodgerank)", "42.74%", "0.8943", "58.88%", "0.7799", "24.65%", "0.8718"],
+          ["PeerEval-PRD (peereval_prd)", "52.69%", "0.8530", "9.68%*", "0.8401", "23.39%", "0.8535"],
+          ["BD-MLE+Pos (bd_mle)", "18.22%", "0.9062", "26.06%", "0.8442", "12.22%", "0.8793"]
+        ]
+      },
+      holdout: {
+        title: "clarsam/llm-judge-holdout (4,196 Votes, 300 Matchups, K=n=7) — 5-Fold CV Vote Prediction Log-Loss (Lower is Better)",
+        caption: "Source: Eder (2026), CC-BY-4.0. All 7 models belong to 7 distinct families (K = n = 7 singleton blocks), verifying Theorem 1(b): design matrix rank is 14/15 with β and 14/14 full rank without β. BD-MLE+Pos (bd_mle_pos) achieves top 5-fold CV vote log-loss 0.5673 (Brier 0.1913; δ̂_pos = +0.7123 nats, gemini-2.5-pro α̂_k = +1.4891, claude-opus-4-20250514 α̂_k = +0.9236).",
+        unit: "logloss",
+        headers: ["Estimator (JSON Key)", "Kendall τ_K vs Human", "Pairwise Inv. vs Human", "5-Fold CV Vote Log-Loss", "5-Fold CV Vote Brier", "5-Fold CV Human Log-Loss"],
+        bars: [
+          { label: "RC-Mask (rc_masked)", value: 0.6271, lo: 0.6271, hi: 0.6271, color: "#D55E00" },
+          { label: "HodgeRank (hodgerank)", value: 0.6270, lo: 0.6270, hi: 0.6270, color: "#9333ea" },
+          { label: "MLE-Mask (mle_masked)", value: 0.6263, lo: 0.6263, hi: 0.6263, color: "#9333ea" },
+          { label: "PeerEval-PRD (peereval_prd)", value: 0.6256, lo: 0.6256, hi: 0.6256, color: "#64748b" },
+          { label: "RC-Raw (rc_raw)", value: 0.6246, lo: 0.6246, hi: 0.6246, color: "#64748b" },
+          { label: "BD-MLE (bd_mle_nopos)", value: 0.6151, lo: 0.6151, hi: 0.6151, color: "#0072B2" },
+          { label: "BD-MLE+Pos (bd_mle_pos)", value: 0.5673, lo: 0.5673, hi: 0.5673, color: "#009E73" }
+        ],
+        rows: [
+          ["RC-Raw (rc_raw)", "0.7143", "14.29%", "0.6246", "0.2170", "0.6591"],
+          ["RC-Mask (rc_masked)", "0.6190", "19.05%", "0.6271", "0.2182", "0.6526"],
+          ["MLE-Mask (mle_masked)", "0.7143", "14.29%", "0.6263", "0.2178", "0.6497"],
+          ["PeerEval-PRD (peereval_prd)", "0.7143", "14.29%", "0.6256", "0.2175", "0.6479"],
+          ["HodgeRank (hodgerank)", "0.7143", "14.29%", "0.6270", "0.2181", "0.6503"],
+          ["BD-MLE (bd_mle_nopos)", "0.7143", "14.29%", "0.6151", "0.2139", "0.6495"],
+          ["BD-MLE+Pos (bd_mle_pos)", "0.7143", "14.29%", "0.5673", "0.1913", "0.6539"]
+        ]
+      },
+      stressAndLimits: {
+        title: "Monte Carlo Stress Benchmarks & Honest Failure Boundaries (100 Fixed Seeds; n=192 & Feedback: 50 Seeds) — Inter-Block Inversion Rate (%)",
+        caption: "Synced 100% verbatim with benchmarks/peereval_proof.json (173.33s runtime). Honest failure boundaries: (1) Theorem 3 minimax breakdown at ultra-sparse cut τ=0.005 (φ_block=0.0487, β*=2.60, M=2,400, R=100) where RC-Mask hits 86.46%, PeerEval-PRD 64.46%, and BD-MLE breaks down to 43.61% inversion (τ_K=0.1402); (2) small-sample variance crossover (R=100) where RC-Mask outperforms BD-MLE at M=240 (0.2026 vs 0.1931), M=480 (0.2922 vs 0.2778), and M=1,200 (0.4172 vs 0.4125) before BD-MLE dominates at M=3,600 (0.5828 vs 0.5096) and M=7,200 (0.6604 vs 0.5222).",
+        unit: "%",
+        headers: ["Stress Scenario / Boundary", "RC-Mask Inv.", "PeerEval-PRD Inv.", "BD-MLE / Variant Inv.", "BD-MLE Kendall τ_K", "Key Diagnostic"],
+        bars: [
+          { label: "10× Sample M=72k (RC-Mask)", value: 98.39, lo: 97.84, hi: 98.95, color: "#D55E00" },
+          { label: "10× Sample M=72k (BD-MLE)", value: 0.00, lo: 0.00, hi: 0.00, color: "#009E73" },
+          { label: "Coalition B_01=-0.35 (RC-Mask)", value: 95.14, lo: 94.12, hi: 96.15, color: "#D55E00" },
+          { label: "Coalition (Scalar BD-MLE)", value: 13.93, lo: 11.91, hi: 15.95, color: "#0072B2" },
+          { label: "Coalition (Matrix-BD-MLE)", value: 1.66, lo: 0.97, hi: 2.34, color: "#009E73" },
+          { label: "Conformity γ=1.5 (RC-Mask)", value: 99.91, lo: 99.78, hi: 100.0, color: "#D55E00" },
+          { label: "Conformity γ=1.5 (Oracle BD)", value: 0.00, lo: 0.00, hi: 0.00, color: "#009E73" },
+          { label: "Honest Limit τ=0.005 (BD-MLE)", value: 43.61, lo: 36.22, hi: 51.01, color: "#9333ea" }
+        ],
+        rows: [
+          ["10× Sample Paradox (τ=0.15, M=72,000, R=100)", "98.39%", "97.04%", "0.00% (BD-MLE)", "0.8036", "R_bias^mask = 5.1397 > 1"],
+          ["K=2 Impossibility (n1=12, n2=36, τ=5.00, R=100)", "79.21%", "85.89%", "1.74% (BD-MLE)", "0.4370", "R_bias^mask = +∞ (β̂=0.9205)"],
+          ["Scale Sweep n=192 (M=28,800, τ=0.15, R=50)", "74.43%", "70.08%", "4.44% (BD-MLE)", "0.6356", "8× scale-invariant (β̂=0.9069)"],
+          ["Adversarial Coalition (B_01 = −0.35, R=100)", "95.14%", "95.44%", "1.66% (Matrix-BD-MLE)", "0.5687", "Scalar BD-MLE: 13.93% (τ_K=0.6206)"],
+          ["30% Corrupted Affiliation Labels (R=100)", "70.77%", "71.02%", "56.30% (BD-MLE)", "0.5394", "β̂ attenuated 0.9122 → 0.3346"],
+          ["Dynamic Conformity Feedback (γ = 1.50, R=50)", "99.91%", "—", "0.00% (Oracle-γ BD-MLE)", "0.7974", "Static BD-MLE: 7.64% (τ_K=0.7766)"],
+          ["Honest Limit A: Ultra-Sparse Cut (τ=0.005, β*=2.6, R=100)", "86.46%", "64.46%", "43.61% (BD-MLE fails)", "0.1402", "φ_block=0.0487 < φ_min (Thm 3)"],
+          ["Honest Limit B: Low Sample (M<=1,200, τ=0.40, R=100)", "—", "—", "M=1,200: RC 0.4172 > BD 0.4125", "0.4125", "M=3,600: BD 0.5828 > RC 0.5096"]
+        ]
+      }
+    };
+
+    // =========================================================================
+    // SAFE DOM HELPERS (ZERO innerHTML)
+    // =========================================================================
+    function clearNode(node) {
+      while (node.firstChild) {
+        node.removeChild(node.firstChild);
+      }
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    // =========================================================================
+    // RFC-4180 QUOTED-FIELD CSV PARSER
+    // =========================================================================
+    function parseCSVLine(line) {
+      const fields = [];
+      let cur = "";
+      let inQuotes = false;
+      const n = line.length;
+      for (let i = 0; i < n; i++) {
+        const ch = line[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (i + 1 < n && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            cur += ch;
+          }
+        } else {
+          if (ch === '"' && cur.trim() === "") {
+            cur = "";
+            inQuotes = true;
+          } else if (ch === ",") {
+            fields.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+      }
+      fields.push(cur.trim());
+      return fields;
+    }
+
+    // =========================================================================
+    // MODULE 1: PHASE-BOUNDARY SIMULATOR
+    // =========================================================================
+    function computePhaseMetrics(na, nb, nNeut, beta, tau, delta) {
+      const nTot = na + nb + nNeut;
+      const num = (nb - 1) * Math.tanh((beta - delta) / 2) - (na - 1) * Math.tanh((beta + delta) / 2);
+      let rBias, tauC;
+      if (nNeut === 0) {
+        rBias = num > 0 ? Infinity : (num < 0 ? -Infinity : 0);
+        tauC = num > 0 ? Infinity : 0;
+      } else {
+        const denUnit = nNeut * Math.tanh(delta / 2);
+        rBias = num / (denUnit * tau);
+        tauC = num <= 0 ? 0 : num / denUnit;
+      }
+
+      let betaCrit = Infinity;
+      if (nb > na && nb > 1) {
+        const target = nNeut * tau * Math.tanh(delta / 2);
+        if (na === 1) {
+          const rhs = target / (nb - 1);
+          if (rhs < 1) {
+            const clamped = Math.max(-0.999999, Math.min(0.999999, rhs));
+            betaCrit = delta + Math.log((1 + clamped) / (1 - clamped));
+          }
+        } else if (target < (nb - na)) {
+          const fGap = (b) => (nb - 1) * Math.tanh((b - delta) / 2) - (na - 1) * Math.tanh((b + delta) / 2) - target;
+          if (fGap(0) >= 0) {
+            betaCrit = 0;
+          } else {
+            let lo = 0, hi = 25;
+            for (let it = 0; it < 60; it++) {
+              const mid = 0.5 * (lo + hi);
+              if (fGap(mid) >= 0) hi = mid; else lo = mid;
+            }
+            betaCrit = 0.5 * (lo + hi);
+          }
+        }
+      }
+
+      const K = nNeut === 0 ? 2 : 4;
+      const mb = Math.max(2, Math.round(nTot / K));
+      const pIn = 0.75;
+      const pOut = pIn * tau;
+      const wIn = (mb - 2) * pIn * pIn + (K - 1) * mb * pOut * pOut;
+      const wOut = 2 * (mb - 1) * pIn * pOut + (K - 2) * mb * pOut * pOut;
+      const denXi = 2 * (mb - 1) * tau + (K - 2) * mb * tau * tau;
+      const xi = denXi > 0 ? ((K - 2) * mb * tau * tau) / denXi : 0;
+      const ch = Math.cosh(beta / 2);
+      const sech2 = 1 / (ch * ch);
+      const kappaTilde = (1 - xi) * sech2 + xi;
+      const phiLap = ((K - 1) * wOut) / (wIn + (K - 1) * wOut);
+      const gammaC0 = 1 / (1 - phiLap * (1 - kappaTilde));
+
+      return { nTot, rBias, tauC, betaCrit, gammaC0 };
+    }
+
+    function drawPhaseCanvas(na, nb, nNeut, beta, tau, delta, metrics) {
+      const canvas = document.getElementById("phase-canvas");
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = canvas.clientWidth || 760;
+      const cssH = 310;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.height = cssH + "px";
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const padL = 56, padR = 22, padT = 22, padB = 42;
+      const w = cssW - padL - padR;
+      const h = cssH - padT - padB;
+      const tauMax = 1.80, betaMax = 2.20;
+
+      const xOf = (t) => padL + (t / tauMax) * w;
+      const yOf = (b) => padT + h - (b / betaMax) * h;
+
+      const pts = [];
+      for (let i = 0; i <= 140; i++) {
+        const t = 0.02 + (tauMax - 0.02) * (i / 140);
+        const m = computePhaseMetrics(na, nb, nNeut, beta, t, delta);
+        const bc = Number.isFinite(m.betaCrit) ? Math.min(betaMax, Math.max(0, m.betaCrit)) : betaMax;
+        pts.push({ t, bc });
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(xOf(pts[0].t), yOf(betaMax));
+      for (const p of pts) ctx.lineTo(xOf(p.t), yOf(p.bc));
+      ctx.lineTo(xOf(pts[pts.length - 1].t), yOf(betaMax));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(213, 94, 0, 0.14)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(xOf(pts[0].t), yOf(0));
+      for (const p of pts) ctx.lineTo(xOf(p.t), yOf(p.bc));
+      ctx.lineTo(xOf(pts[pts.length - 1].t), yOf(0));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(0, 114, 178, 0.10)";
+      ctx.fill();
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.font = "11px " + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = "#475569";
+      for (let t = 0; t <= 1.8001; t += 0.30) {
+        const x = xOf(t);
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + h); ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillText(t.toFixed(2), x, padT + h + 16);
+      }
+      for (let b = 0; b <= 2.2001; b += 0.40) {
+        const y = yOf(b);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + w, y); ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(b.toFixed(1), padL - 8, y + 4);
+      }
+
+      const refs = [
+        { b: 0.2440, label: "IBM 900K Pooled β̂ = 0.2440", col: "#009E73" },
+        { b: 0.3485, label: "gpt-oss-120b β̂_k = 0.3485", col: "#9333ea" }
+      ];
+      for (const rf of refs) {
+        const y = yOf(rf.b);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = rf.col;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + w, y); ctx.stroke();
+        ctx.fillStyle = rf.col;
+        ctx.textAlign = "right";
+        ctx.fillText(rf.label, padL + w - 6, y - 4);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const x = xOf(p.t), y = yOf(p.bc);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      if (Number.isFinite(metrics.tauC) && metrics.tauC > 0 && metrics.tauC <= tauMax) {
+        const xc = xOf(metrics.tauC);
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = "#D55E00";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(xc, padT); ctx.lineTo(xc, padT + h); ctx.stroke();
+        ctx.fillStyle = "#9a3412";
+        ctx.textAlign = "left";
+        ctx.fillText("τ_c = " + metrics.tauC.toFixed(3), Math.min(xc + 5, padL + w - 75), padT + 14);
+        ctx.restore();
+      }
+
+      const xp = xOf(Math.min(tauMax, tau));
+      const yp = yOf(Math.min(betaMax, beta));
+      ctx.beginPath();
+      ctx.arc(xp, yp, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = metrics.rBias > 1 ? "#D55E00" : "#009E73";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, w, h);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "600 12px " + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = "center";
+      ctx.fillText("Cross-Block Evaluation Ratio τ = p_out / p_in", padL + w / 2, cssH - 8);
+      ctx.save();
+      ctx.translate(15, padT + h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText("In-Group Homophily β (nats)", 0, 0);
+      ctx.restore();
+
+      ctx.font = "700 11px " + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = "#9a3412";
+      ctx.textAlign = "left";
+      ctx.fillText("ASYMPTOTIC INVERSION (R_bias^mask > 1)", padL + 10, padT + 18);
+      ctx.fillStyle = "#035d91";
+      ctx.textAlign = "right";
+      ctx.fillText("TRUTH RECOVERY (R_bias^mask < 1)", padL + w - 10, padT + h - 10);
+    }
+
+    function updateSimulator() {
+      const na = parseInt(document.getElementById("sl-na").value, 10);
+      const nb = parseInt(document.getElementById("sl-nb").value, 10);
+      const nNeut = parseInt(document.getElementById("sl-nneut").value, 10);
+      const beta = parseFloat(document.getElementById("sl-beta").value);
+      const tau = parseFloat(document.getElementById("sl-tau").value);
+      const delta = parseFloat(document.getElementById("sl-delta").value);
+
+      document.getElementById("val-na").textContent = String(na);
+      document.getElementById("val-nb").textContent = String(nb);
+      document.getElementById("val-nneut").textContent = String(nNeut);
+      document.getElementById("val-beta").textContent = beta.toFixed(2);
+      document.getElementById("val-tau").textContent = tau.toFixed(2);
+      document.getElementById("val-delta").textContent = delta.toFixed(2);
+
+      const m = computePhaseMetrics(na, nb, nNeut, beta, tau, delta);
+      document.getElementById("out-rbias").textContent = Number.isFinite(m.rBias) ? m.rBias.toFixed(4) : (m.rBias > 0 ? "+∞" : "−∞");
+      document.getElementById("out-tauc").textContent = Number.isFinite(m.tauC) ? m.tauC.toFixed(4) : "+∞";
+      document.getElementById("out-betac").textContent = Number.isFinite(m.betaCrit) ? m.betaCrit.toFixed(4) : "+∞";
+      document.getElementById("out-gammac").textContent = m.gammaC0.toFixed(4);
+
+      const banner = document.getElementById("sim-verdict");
+      if (!Number.isFinite(m.rBias) && m.rBias > 0) {
+        banner.className = "verdict-banner verdict-err";
+        banner.textContent = "K = 2 IMPOSSIBILITY REGIME (R_bias^mask = +∞): Zero neutral judges — self-masked baselines invert minority C_a at every τ > 0. Use BD-MLE.";
+      } else if (m.rBias > 1.0) {
+        banner.className = "verdict-banner verdict-warn";
+        banner.textContent = "ASYMPTOTIC INVERSION REGIME (R_bias^mask = " + m.rBias.toFixed(3) + " > 1): Self-masking fails as M → ∞ unless τ > τ_c = " + m.tauC.toFixed(3) + " or BD-MLE is used.";
+      } else {
+        banner.className = "verdict-banner verdict-ok";
+        banner.textContent = "TRUTH-RECOVERY REGIME (R_bias^mask = " + m.rBias.toFixed(3) + " < 1): Cross-block neutral flux overcomes partisan block-size imbalance.";
+      }
+
+      drawPhaseCanvas(na, nb, nNeut, beta, tau, delta, m);
+    }
+
+    function initSimulator() {
+      const presets = [
+        { label: "Paper Sim 1 (τ_c=0.771)", na: 6, nb: 22, nNeut: 20, beta: 0.90, tau: 0.30, delta: 0.36 },
+        { label: "K=2 Impossibility", na: 12, nb: 36, nNeut: 0, beta: 0.90, tau: 1.20, delta: 0.36 },
+        { label: "LMArena 15-Model Overlay", na: 1, nb: 4, nNeut: 10, beta: 0.24, tau: 0.97, delta: 0.09 },
+        { label: "Balanced Jury (14 vs 14)", na: 14, nb: 14, nNeut: 20, beta: 0.90, tau: 0.30, delta: 0.36 }
+      ];
+      const box = document.getElementById("sim-presets");
+      for (const p of presets) {
+        const b = el("button", "btn", p.label);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          document.getElementById("sl-na").value = String(p.na);
+          document.getElementById("sl-nb").value = String(p.nb);
+          document.getElementById("sl-nneut").value = String(p.nNeut);
+          document.getElementById("sl-beta").value = String(p.beta);
+          document.getElementById("sl-tau").value = String(p.tau);
+          document.getElementById("sl-delta").value = String(p.delta);
+          updateSimulator();
+        });
+        box.appendChild(b);
+      }
+
+      for (const id of ["sl-na", "sl-nb", "sl-nneut", "sl-beta", "sl-tau", "sl-delta"]) {
+        document.getElementById(id).addEventListener("input", updateSimulator);
+      }
+
+      const canvas = document.getElementById("phase-canvas");
+      canvas.addEventListener("click", (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const padL = 56, padR = 22, padT = 22, padB = 42;
+        const w = rect.width - padL - padR;
+        const h = rect.height - padT - padB;
+        const x = ev.clientX - rect.left - padL;
+        const y = ev.clientY - rect.top - padT;
+        if (x >= 0 && x <= w && y >= 0 && y <= h) {
+          const tNew = Math.max(0.02, Math.min(1.80, (x / w) * 1.80));
+          const bNew = Math.max(0.00, Math.min(2.20, (1 - y / h) * 2.20));
+          document.getElementById("sl-tau").value = tNew.toFixed(2);
+          document.getElementById("sl-beta").value = bNew.toFixed(2);
+          updateSimulator();
+        }
+      });
+
+      updateSimulator();
+    }
+
+    // =========================================================================
+    // MODULE 2: PURE-JS HYPERGRAPH DEBIASER (RC-RAW, RC-MASK, BD-MLE)
+    // =========================================================================
+    function sigmoidJS(u) {
+      const c = Math.max(-36, Math.min(36, u));
+      return 1 / (1 + Math.exp(-c));
+    }
+
+    function gaussianSolve(A, b) {
+      const n = b.length;
+      const M = new Array(n);
+      for (let i = 0; i < n; i++) {
+        M[i] = new Float64Array(n + 1);
+        for (let j = 0; j < n; j++) M[i][j] = A[i][j];
+        M[i][n] = b[i];
+      }
+      for (let col = 0; col < n; col++) {
+        let piv = col;
+        let maxAbs = Math.abs(M[col][col]);
+        for (let r = col + 1; r < n; r++) {
+          const v = Math.abs(M[r][col]);
+          if (v > maxAbs) { maxAbs = v; piv = r; }
+        }
+        if (maxAbs < 1e-12) continue;
+        if (piv !== col) {
+          const tmp = M[col]; M[col] = M[piv]; M[piv] = tmp;
+        }
+        const diag = M[col][col];
+        for (let r = col + 1; r < n; r++) {
+          const factor = M[r][col] / diag;
+          if (factor === 0) continue;
+          for (let c = col; c <= n; c++) M[r][c] -= factor * M[col][c];
+        }
+      }
+      const x = new Float64Array(n);
+      for (let i = n - 1; i >= 0; i--) {
+        let sum = M[i][n];
+        for (let j = i + 1; j < n; j++) sum -= M[i][j] * x[j];
+        x[i] = Math.abs(M[i][i]) > 1e-12 ? sum / M[i][i] : 0;
+      }
+      return x;
+    }
+
+    function numericalMatrixRank(rows, nCols, tol) {
+      const m = rows.length;
+      if (m === 0 || nCols === 0) return 0;
+      const M = new Array(m);
+      for (let r = 0; r < m; r++) {
+        M[r] = Float64Array.from(rows[r]);
+      }
+      let rank = 0;
+      for (let col = 0; col < nCols && rank < m; col++) {
+        let piv = rank;
+        let maxV = Math.abs(M[rank][col]);
+        for (let r = rank + 1; r < m; r++) {
+          const v = Math.abs(M[r][col]);
+          if (v > maxV) { maxV = v; piv = r; }
+        }
+        if (maxV <= tol) continue;
+        if (piv !== rank) { const t = M[rank]; M[rank] = M[piv]; M[piv] = t; }
+        const d = M[rank][col];
+        for (let r = rank + 1; r < m; r++) {
+          const f = M[r][col] / d;
+          if (f === 0) continue;
+          for (let c = col; c < nCols; c++) M[r][c] -= f * M[rank][c];
+        }
+        rank++;
+      }
+      return rank;
+    }
+
+    function inferFamilyJS(name) {
+      const low = String(name).toLowerCase();
+      if (low.includes("claude") || low.includes("anthropic")) return "Anthropic";
+      if (low.startsWith("gpt") || low.startsWith("o1") || low.startsWith("o3") || low.startsWith("o4") || low.includes("openai")) return "OpenAI";
+      if (low.includes("gemini") || low.includes("gemma")) return "Google";
+      if (low.includes("qwen") || low.includes("qwq") || low.includes("alibaba")) return "Alibaba/Qwen";
+      if (low.includes("deepseek")) return "DeepSeek";
+      if (low.includes("mistral") || low.includes("mixtral")) return "Mistral";
+      if (low.includes("grok") || low.includes("xai")) return "xAI";
+      if (low.includes("llama") || low.includes("meta")) return "Meta";
+      if (low.startsWith("alpha") || low.includes("_a")) return "Lab_Alpha";
+      if (low.startsWith("beta") || low.includes("_b")) return "Lab_Beta";
+      if (low.startsWith("neut") || low.includes("_n")) return "Lab_Neutral";
+      return "Singleton:" + name;
+    }
+
+    function parseVotesText(rawText) {
+      const text = rawText.trim();
+      if (!text) throw new Error("Vote input is empty.");
+      const fmap = {};
+      const flat = [];
+      let hasPos = false;
+
+      if (text.startsWith("{") || text.startsWith("[")) {
+        const obj = JSON.parse(text);
+        if (!Array.isArray(obj) && obj.arena_hard_v2_decisive_cells) {
+          Object.assign(fmap, obj.family_map || {});
+          const cands = obj.arena_hard_v2_models;
+          const judges = obj.arena_hard_v2_judges;
+          for (const c of obj.arena_hard_v2_decisive_cells) {
+            flat.push({ jk: judges[c.k], ma: cands[c.a_first], mb: cands[c.b_second], w: Number(c.w_a), n: Number(c.n), sp: 1 });
+          }
+          hasPos = true;
+        } else {
+          const arr = Array.isArray(obj) ? obj : (obj.votes || []);
+          if (arr.length > 0 && arr[0].votes && arr[0].model_a) {
+            for (const m of arr) {
+              for (const v of m.votes) {
+                if (v.preference !== "A" && v.preference !== "B") continue;
+                flat.push({
+                  jk: String(v.judge_model_id),
+                  ma: String(m.model_a),
+                  mb: String(m.model_b),
+                  w: v.preference === "A" ? 1 : 0,
+                  n: 1,
+                  sp: v.position_swapped ? -1 : 1
+                });
+              }
+            }
+            hasPos = true;
+          } else {
+            for (const r of arr) {
+              const jk = String(r.judge || r.judge_model || r.judge_model_id || "").trim();
+              const ma = String(r.model_a || r.response_a_model || r.candidate_a || "").trim();
+              const mb = String(r.model_b || r.response_b_model || r.candidate_b || "").trim();
+              if (!jk || !ma || !mb || ma === mb) continue;
+              if (r.family_a) fmap[ma] = String(r.family_a).trim();
+              if (r.family_b) fmap[mb] = String(r.family_b).trim();
+              if (r.judge_family) fmap[jk] = String(r.judge_family).trim();
+              let sp = 0;
+              if (r.s_pos !== undefined && r.s_pos !== "") { sp = Number(r.s_pos); if (sp !== 0) hasPos = true; }
+              else if (r.position_swapped !== undefined) { sp = r.position_swapped ? -1 : 1; hasPos = true; }
+              if (r.w_a !== undefined) {
+                flat.push({ jk, ma, mb, w: Number(r.w_a), n: Number(r.n || 1), sp });
+              } else {
+                const win = String(r.winner || r.preference || "").trim();
+                if (win === "A" || win === "model_a" || win === "1" || win === ma) flat.push({ jk, ma, mb, w: Number(r.n || 1), n: Number(r.n || 1), sp });
+                else if (win === "B" || win === "model_b" || win === "0" || win === mb) flat.push({ jk, ma, mb, w: 0, n: Number(r.n || 1), sp });
+              }
+            }
+          }
+        }
+      } else {
+        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length < 2) throw new Error("CSV requires a header row and at least one vote row.");
+        const hdr = parseCSVLine(lines[0]);
+        const idxOf = (names) => {
+          for (const nm of names) { const i = hdr.indexOf(nm); if (i >= 0) return i; }
+          return -1;
+        };
+        const iJ = idxOf(["judge", "judge_model", "judge_model_id"]);
+        const iA = idxOf(["model_a", "candidate_a", "response_a_model"]);
+        const iB = idxOf(["model_b", "candidate_b", "response_b_model"]);
+        const iW = idxOf(["winner", "preference", "w_a"]);
+        const iN = idxOf(["n", "count"]);
+        const iFA = idxOf(["family_a", "block_a"]);
+        const iFB = idxOf(["family_b", "block_b"]);
+        const iFJ = idxOf(["judge_family", "block_judge"]);
+        const iSP = idxOf(["s_pos"]);
+        if (iJ < 0 || iA < 0 || iB < 0 || iW < 0) {
+          throw new Error("CSV header must include judge, model_a, model_b, winner (or w_a).");
+        }
+        const isWA = hdr[iW] === "w_a";
+        for (let r = 1; r < lines.length; r++) {
+          const cols = parseCSVLine(lines[r]);
+          if (cols.length < 4) continue;
+          const jk = cols[iJ] || "", ma = cols[iA] || "", mb = cols[iB] || "";
+          if (!jk || !ma || !mb || ma === mb) continue;
+          if (iFA >= 0 && cols[iFA]) fmap[ma] = cols[iFA];
+          if (iFB >= 0 && cols[iFB]) fmap[mb] = cols[iFB];
+          if (iFJ >= 0 && cols[iFJ]) fmap[jk] = cols[iFJ];
+          const nVal = iN >= 0 && cols[iN] ? Number(cols[iN]) : 1;
+          if (!(nVal > 0)) continue;
+          const sp = iSP >= 0 && cols[iSP] ? Number(cols[iSP]) : 0;
+          if (sp !== 0) hasPos = true;
+          if (isWA) {
+            flat.push({ jk, ma, mb, w: Number(cols[iW]), n: nVal, sp });
+          } else {
+            const wStr = cols[iW];
+            if (wStr === "A" || wStr === "1" || wStr === ma) flat.push({ jk, ma, mb, w: nVal, n: nVal, sp });
+            else if (wStr === "B" || wStr === "0" || wStr === mb) flat.push({ jk, ma, mb, w: 0, n: nVal, sp });
+          }
+        }
+      }
+
+      if (flat.length === 0) throw new Error("No decisive votes parsed from input.");
+
+      const candSet = Array.from(new Set(flat.flatMap((r) => [r.ma, r.mb]))).sort();
+      const judgeSet = Array.from(new Set(flat.map((r) => r.jk))).sort();
+      const judges = (candSet.length === judgeSet.length && candSet.every((v, i) => v === judgeSet[i])) ? candSet.slice() : judgeSet;
+
+      const m2i = new Map(candSet.map((m, i) => [m, i]));
+      const j2i = new Map(judges.map((j, i) => [j, i]));
+      const famNames = Array.from(new Set([...candSet, ...judges].map((x) => fmap[x] || inferFamilyJS(x)))).sort();
+      const f2i = new Map(famNames.map((f, i) => [f, i]));
+
+      const cCand = candSet.map((m) => f2i.get(fmap[m] || inferFamilyJS(m)));
+      const cJudg = judges.map((j) => f2i.get(fmap[j] || inferFamilyJS(j)));
+      const jSelf = judges.map((j) => (m2i.has(j) ? m2i.get(j) : -1));
+
+      const cellMap = new Map();
+      let totalVotes = 0;
+      for (const r of flat) {
+        const k = j2i.get(r.jk), ia = m2i.get(r.ma), ib = m2i.get(r.mb);
+        const key = k + "|" + ia + "|" + ib + "|" + r.sp;
+        const prev = cellMap.get(key);
+        if (prev) { prev.w += r.w; prev.n += r.n; }
+        else cellMap.set(key, { k, i: ia, j: ib, sp: r.sp, w: r.w, n: r.n });
+        totalVotes += r.n;
+      }
+
+      return {
+        candidates: candSet,
+        judges,
+        families: famNames,
+        cCand,
+        cJudg,
+        jSelf,
+        cells: Array.from(cellMap.values()),
+        hasPos,
+        totalVotes: Math.round(totalVotes)
+      };
+    }
+
+    function rankCentralityJS(wins, counts) {
+      const n = wins.length;
+      const P = Array.from({ length: n }, () => new Float64Array(n));
+      const W = Array.from({ length: n }, () => new Float64Array(n));
+      let dMax = 0;
+      for (let i = 0; i < n; i++) {
+        let rowSum = 0;
+        for (let j = 0; j < n; j++) {
+          if (i !== j && counts[i][j] > 0) {
+            P[i][j] = (wins[i][j] + 1e-3) / (counts[i][j] + 2e-3);
+            W[i][j] = counts[i][j];
+            rowSum += counts[i][j];
+          }
+        }
+        if (rowSum > dMax) dMax = rowSum;
+      }
+      dMax = dMax * 1.05 + 1e-9;
+      const Q = Array.from({ length: n }, () => new Float64Array(n));
+      for (let i = 0; i < n; i++) {
+        let s = 0;
+        for (let j = 0; j < n; j++) {
+          if (i !== j) {
+            Q[i][j] = (1 - 1e-4) * (W[i][j] / dMax) * P[j][i] + 1e-4 / n;
+            s += Q[i][j];
+          }
+        }
+        Q[i][i] = 1 - s;
+      }
+      let pi = new Float64Array(n).fill(1 / n);
+      for (let it = 0; it < 140; it++) {
+        const next = new Float64Array(n);
+        for (let i = 0; i < n; i++) {
+          const p_i = pi[i];
+          for (let j = 0; j < n; j++) next[j] += p_i * Q[i][j];
+        }
+        let diff = 0;
+        for (let j = 0; j < n; j++) diff = Math.max(diff, Math.abs(next[j] - pi[j]));
+        pi = next;
+        if (diff < 1e-11) break;
+      }
+      const s = new Float64Array(n);
+      let mean = 0;
+      for (let i = 0; i < n; i++) { s[i] = Math.log(Math.max(pi[i], 1e-15)); mean += s[i]; }
+      mean /= n;
+      for (let i = 0; i < n; i++) s[i] -= mean;
+      return s;
+    }
+
+    function runDebiaserEngine(ds) {
+      const n = ds.candidates.length;
+      const nJ = ds.judges.length;
+      const wRaw = Array.from({ length: n }, () => new Float64Array(n));
+      const cRaw = Array.from({ length: n }, () => new Float64Array(n));
+      const wMask = Array.from({ length: n }, () => new Float64Array(n));
+      const cMask = Array.from({ length: n }, () => new Float64Array(n));
+
+      for (const c of ds.cells) {
+        wRaw[c.i][c.j] += c.w;
+        wRaw[c.j][c.i] += (c.n - c.w);
+        const sc = ds.jSelf[c.k];
+        if (sc !== c.i && sc !== c.j) {
+          wMask[c.i][c.j] += c.w;
+          wMask[c.j][c.i] += (c.n - c.w);
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          cRaw[i][j] = wRaw[i][j] + wRaw[j][i];
+          cMask[i][j] = wMask[i][j] + wMask[j][i];
+        }
+      }
+
+      const rcRaw = rankCentralityJS(wRaw, cRaw);
+      const rcMask = rankCentralityJS(wMask, cMask);
+
+      const activeAlphaJudges = [];
+      for (let k = 0; k < nJ; k++) {
+        const sc = ds.jSelf[k];
+        if (sc >= 0 && ds.cells.some((c) => c.k === k && (c.i === sc || c.j === sc))) {
+          activeAlphaJudges.push(k);
+        }
+      }
+      const alphaMap = new Map(activeAlphaJudges.map((k, idx) => [k, idx]));
+      const nA = activeAlphaJudges.length;
+      const usePos = ds.hasPos;
+
+      const colsWithoutBeta = (n - 1) + nA + (usePos ? 1 : 0);
+      const colsWithBeta = colsWithoutBeta + 1;
+      const rowsWithBeta = [];
+      const rowsWithoutBeta = [];
+
+      for (const c of ds.cells) {
+        const rowW = new Float64Array(colsWithBeta);
+        if (c.i < n - 1) rowW[c.i] += 1; else for (let u = 0; u < n - 1; u++) rowW[u] -= 1;
+        if (c.j < n - 1) rowW[c.j] -= 1; else for (let u = 0; u < n - 1; u++) rowW[u] += 1;
+        const sc = ds.jSelf[c.k];
+        const sSelf = (sc === c.i ? 1 : 0) - (sc === c.j ? 1 : 0);
+        const sHom = (ds.cCand[c.i] === ds.cJudg[c.k] ? 1 : 0) - (ds.cCand[c.j] === ds.cJudg[c.k] ? 1 : 0);
+        if (alphaMap.has(c.k)) rowW[(n - 1) + alphaMap.get(c.k)] = sSelf;
+        rowW[(n - 1) + nA] = sHom;
+        if (usePos) rowW[colsWithBeta - 1] = c.sp;
+        rowsWithBeta.push(rowW);
+
+        const rowWO = new Float64Array(colsWithoutBeta);
+        let ptr = 0;
+        for (let col = 0; col < colsWithBeta; col++) {
+          if (col === (n - 1) + nA) continue;
+          rowWO[ptr++] = rowW[col];
+        }
+        rowsWithoutBeta.push(rowWO);
+      }
+
+      const rkWith = numericalMatrixRank(rowsWithBeta, colsWithBeta, 1e-8);
+      const rkWithout = numericalMatrixRank(rowsWithoutBeta, colsWithoutBeta, 1e-8);
+      const betaIdentifiable = (rkWith === rkWithout + 1);
+
+      const X = betaIdentifiable ? rowsWithBeta : rowsWithoutBeta;
+      const P = betaIdentifiable ? colsWithBeta : colsWithoutBeta;
+      const l2 = 1e-2;
+      let x = new Float64Array(P);
+
+      function evalNLL(xv) {
+        let sumFree = 0;
+        let reg = 0;
+        for (let u = 0; u < n - 1; u++) {
+          sumFree += xv[u];
+          reg += xv[u] * xv[u];
+        }
+        reg += sumFree * sumFree;
+        for (let u = n - 1; u < P; u++) reg += xv[u] * xv[u];
+        let nll = 0.5 * l2 * reg;
+        for (let r = 0; r < X.length; r++) {
+          const xr = X[r];
+          const c = ds.cells[r];
+          let eta = 0;
+          for (let u = 0; u < P; u++) eta += xr[u] * xv[u];
+          const p = sigmoidJS(eta);
+          nll -= c.w * Math.log(Math.max(p, 1e-15)) + (c.n - c.w) * Math.log(Math.max(1 - p, 1e-15));
+        }
+        return nll;
+      }
+
+      let curNLL = evalNLL(x);
+      for (let it = 0; it < 22; it++) {
+        const g = new Float64Array(P);
+        const H = Array.from({ length: P }, () => new Float64Array(P));
+
+        let sumFree = 0;
+        for (let u = 0; u < n - 1; u++) sumFree += x[u];
+        for (let u = 0; u < n - 1; u++) {
+          g[u] += l2 * (x[u] + sumFree);
+          for (let v = 0; v < n - 1; v++) H[u][v] += l2 * (u === v ? 2 : 1);
+        }
+        for (let u = n - 1; u < P; u++) {
+          g[u] += l2 * x[u];
+          H[u][u] += l2;
+        }
+
+        for (let r = 0; r < X.length; r++) {
+          const xr = X[r];
+          const c = ds.cells[r];
+          let eta = 0;
+          for (let u = 0; u < P; u++) eta += xr[u] * x[u];
+          const p = sigmoidJS(eta);
+          const res = c.n * p - c.w;
+          const wh = c.n * p * (1 - p);
+          for (let u = 0; u < P; u++) {
+            const xru = xr[u];
+            if (xru === 0) continue;
+            g[u] += res * xru;
+            const wx = wh * xru;
+            for (let v = u; v < P; v++) {
+              if (xr[v] !== 0) H[u][v] += wx * xr[v];
+            }
+          }
+        }
+        for (let u = 0; u < P; u++) {
+          for (let v = 0; v < u; v++) H[u][v] = H[v][u];
+        }
+
+        let maxG = 0;
+        for (let u = 0; u < P; u++) maxG = Math.max(maxG, Math.abs(g[u]));
+        if (maxG < 1e-8) break;
+        const step = gaussianSolve(H, g);
+
+        // Backtracking line search preventing overshoot on extreme or near-separable votes
+        let alphaLS = 1.0;
+        let accepted = false;
+        while (alphaLS >= 1e-4) {
+          const cand = new Float64Array(P);
+          for (let u = 0; u < P; u++) cand[u] = x[u] - alphaLS * step[u];
+          const candNLL = evalNLL(cand);
+          if (Number.isFinite(candNLL) && candNLL <= curNLL + 1e-10) {
+            x = cand;
+            curNLL = candNLL;
+            accepted = true;
+            break;
+          }
+          alphaLS *= 0.5;
+        }
+        if (!accepted) break;
+      }
+
+      const theta = new Float64Array(n);
+      let sTh = 0;
+      for (let i = 0; i < n - 1; i++) { theta[i] = x[i]; sTh += x[i]; }
+      theta[n - 1] = -sTh;
+      let mTh = 0;
+      for (let i = 0; i < n; i++) mTh += theta[i];
+      mTh /= n;
+      for (let i = 0; i < n; i++) theta[i] -= mTh;
+
+      const alphaByCand = new Array(n).fill(null);
+      for (let k = 0; k < nJ; k++) {
+        if (alphaMap.has(k) && ds.jSelf[k] >= 0) {
+          alphaByCand[ds.jSelf[k]] = x[(n - 1) + alphaMap.get(k)];
+        }
+      }
+      const betaHat = betaIdentifiable ? x[(n - 1) + nA] : null;
+      const dposHat = usePos ? x[P - 1] : null;
+
+      return {
+        rcRaw,
+        rcMask,
+        theta,
+        alphaByCand,
+        betaHat,
+        dposHat,
+        rkWith,
+        colsWithBeta,
+        rkWithout,
+        colsWithoutBeta,
+        betaIdentifiable
+      };
+    }
+
+    const SAMPLE_DATASETS = [
+      {
+        label: "Sample 1: Asymmetric Coalition (BD-MLE Fixes Inversion)",
+        csv: [
+          "judge,model_a,model_b,w_a,n,family_a,family_b,judge_family,s_pos",
+          "Alpha_1,Alpha_1,Beta_1,44,50,Frontier_Minority,Mega_Coalition,Frontier_Minority,1",
+          "Beta_1,Alpha_1,Beta_1,8,50,Frontier_Minority,Mega_Coalition,Mega_Coalition,-1",
+          "Beta_2,Alpha_1,Beta_1,14,60,Frontier_Minority,Mega_Coalition,Mega_Coalition,1",
+          "Beta_3,Alpha_1,Beta_1,13,60,Frontier_Minority,Mega_Coalition,Mega_Coalition,-1",
+          "Beta_4,Alpha_1,Beta_1,15,60,Frontier_Minority,Mega_Coalition,Mega_Coalition,1",
+          "Beta_5,Alpha_1,Beta_1,14,60,Frontier_Minority,Mega_Coalition,Mega_Coalition,-1",
+          "Neut_1,Alpha_1,Beta_1,21,30,Frontier_Minority,Mega_Coalition,Neutral_Third,1",
+          "Neut_2,Alpha_1,Beta_1,20,30,Frontier_Minority,Mega_Coalition,Neutral_Third,-1",
+          "Beta_3,Alpha_1,Beta_2,16,60,Frontier_Minority,Mega_Coalition,Mega_Coalition,1",
+          "Beta_4,Alpha_1,Beta_2,15,60,Frontier_Minority,Mega_Coalition,Mega_Coalition,-1",
+          "Neut_1,Alpha_1,Beta_2,23,30,Frontier_Minority,Mega_Coalition,Neutral_Third,1",
+          "Neut_2,Beta_1,Beta_2,17,30,Mega_Coalition,Mega_Coalition,Neutral_Third,-1",
+          "Beta_5,Beta_2,Beta_3,18,30,Mega_Coalition,Mega_Coalition,Mega_Coalition,1",
+          "Alpha_1,Beta_3,Beta_4,17,30,Mega_Coalition,Mega_Coalition,Frontier_Minority,-1",
+          "Beta_1,Beta_4,Beta_5,18,30,Mega_Coalition,Mega_Coalition,Mega_Coalition,1",
+          "Neut_1,Alpha_1,Neut_2,24,30,Frontier_Minority,Neutral_Third,Neutral_Third,1",
+          "Beta_2,Beta_1,Neut_1,20,30,Mega_Coalition,Neutral_Third,Mega_Coalition,-1",
+          "Beta_3,Beta_2,Neut_2,19,30,Mega_Coalition,Neutral_Third,Mega_Coalition,1",
+          "Neut_2,Neut_1,Beta_5,18,30,Neutral_Third,Mega_Coalition,Neutral_Third,-1"
+        ].join("\n")
+      },
+      {
+        label: "Sample 2: Singleton K=n=5 Jury (Thm 1b Nullspace)",
+        csv: [
+          "judge,model_a,model_b,w_a,n,family_a,family_b,judge_family,s_pos",
+          "claude-opus,claude-opus,gemini-pro,24,30,Anthropic,Google,Anthropic,1",
+          "gemini-pro,claude-opus,gemini-pro,7,30,Anthropic,Google,Google,-1",
+          "gpt-4.1,claude-opus,gemini-pro,13,30,Anthropic,Google,OpenAI,1",
+          "deepseek-v3,claude-opus,gemini-pro,11,30,Anthropic,Google,DeepSeek,-1",
+          "mistral-med,claude-opus,gemini-pro,12,30,Anthropic,Google,Mistral,1",
+          "gpt-4.1,gemini-pro,gpt-4.1,10,30,Google,OpenAI,OpenAI,-1",
+          "claude-opus,gemini-pro,gpt-4.1,21,30,Google,OpenAI,Anthropic,1",
+          "deepseek-v3,gemini-pro,gpt-4.1,19,30,Google,OpenAI,DeepSeek,-1",
+          "deepseek-v3,deepseek-v3,mistral-med,23,30,DeepSeek,Mistral,DeepSeek,1",
+          "claude-opus,deepseek-v3,mistral-med,18,30,DeepSeek,Mistral,Anthropic,-1",
+          "gemini-pro,gpt-4.1,deepseek-v3,15,30,OpenAI,DeepSeek,Google,1",
+          "mistral-med,claude-opus,mistral-med,9,30,Anthropic,Mistral,Mistral,-1"
+        ].join("\n")
+      },
+      {
+        label: "Sample 3: K=2 Two-Bloc Impossibility (2 vs 5)",
+        csv: [
+          "judge,model_a,model_b,w_a,n,family_a,family_b,judge_family",
+          "A1,A1,B1,27,30,Bloc_A,Bloc_B,Bloc_A",
+          "A2,A1,B1,24,30,Bloc_A,Bloc_B,Bloc_A",
+          "B1,A1,B1,5,30,Bloc_A,Bloc_B,Bloc_B",
+          "B2,A1,B1,9,30,Bloc_A,Bloc_B,Bloc_B",
+          "B3,A1,B1,8,30,Bloc_A,Bloc_B,Bloc_B",
+          "B4,A1,B1,9,30,Bloc_A,Bloc_B,Bloc_B",
+          "B5,A1,B1,8,30,Bloc_A,Bloc_B,Bloc_B",
+          "A1,A2,B2,23,30,Bloc_A,Bloc_B,Bloc_A",
+          "B3,A2,B2,9,30,Bloc_A,Bloc_B,Bloc_B",
+          "B4,A2,B2,8,30,Bloc_A,Bloc_B,Bloc_B",
+          "B5,A2,B2,9,30,Bloc_A,Bloc_B,Bloc_B",
+          "B1,A1,A2,17,30,Bloc_A,Bloc_A,Bloc_B",
+          "A2,B1,B2,18,30,Bloc_B,Bloc_B,Bloc_A",
+          "A1,B2,B3,17,30,Bloc_B,Bloc_B,Bloc_A",
+          "A2,B3,B4,16,30,Bloc_B,Bloc_B,Bloc_A",
+          "A1,B4,B5,17,30,Bloc_B,Bloc_B,Bloc_A"
+        ].join("\n")
+      }
+    ];
+
+    let latestAuditObject = null;
+
+    function ranksOf(scores) {
+      const idx = Array.from({ length: scores.length }, (_, i) => i);
+      idx.sort((a, b) => scores[b] - scores[a]);
+      const r = new Int32Array(scores.length);
+      idx.forEach((id, pos) => { r[id] = pos + 1; });
+      return r;
+    }
+
+    function executeBrowserDebiaser() {
+      const statusEl = document.getElementById("debiaser-status");
+      const tbody = document.getElementById("debiaser-tbody");
+      clearNode(tbody);
+      try {
+        const ds = parseVotesText(document.getElementById("vote-textarea").value);
+        const t0 = performance.now();
+        const res = runDebiaserEngine(ds);
+        const elapsed = (performance.now() - t0).toFixed(1);
+
+        document.getElementById("db-votes").textContent = ds.totalVotes.toLocaleString() + " (" + ds.cells.length + ")";
+        document.getElementById("db-beta").textContent = res.betaHat !== null ? (res.betaHat >= 0 ? "+" : "") + res.betaHat.toFixed(4) : "Nullspace (Thm 1b)";
+        document.getElementById("db-dpos").textContent = res.dposHat !== null ? (res.dposHat >= 0 ? "+" : "") + res.dposHat.toFixed(4) : "N/A";
+        document.getElementById("db-rank").textContent = res.rkWith + "/" + res.colsWithBeta + " · " + res.rkWithout + "/" + res.colsWithoutBeta;
+
+        const rBD = ranksOf(res.theta);
+        const rMask = ranksOf(res.rcMask);
+        const rRaw = ranksOf(res.rcRaw);
+
+        const order = Array.from({ length: ds.candidates.length }, (_, i) => i).sort((a, b) => res.theta[b] - res.theta[a]);
+        for (const i of order) {
+          const tr = el("tr");
+          tr.appendChild(el("td", null, "#" + rBD[i]));
+          const tdName = el("td");
+          const strong = el("strong", null, ds.candidates[i]);
+          tdName.appendChild(strong);
+          tr.appendChild(tdName);
+          tr.appendChild(el("td", null, ds.families[ds.cCand[i]]));
+          tr.appendChild(el("td", "num", (res.theta[i] >= 0 ? "+" : "") + res.theta[i].toFixed(4)));
+          tr.appendChild(el("td", "num", res.rcMask[i].toFixed(4) + " (#" + rMask[i] + ")"));
+          tr.appendChild(el("td", "num", res.rcRaw[i].toFixed(4) + " (#" + rRaw[i] + ")"));
+
+          const shift = rMask[i] - rBD[i];
+          const tdShift = el("td", "num");
+          const tagSpan = el("span", shift > 0 ? "tag up" : (shift < 0 ? "tag down" : "tag"),
+            shift > 0 ? "▲ +" + shift : (shift < 0 ? "▼ " + shift : "0"));
+          tdShift.appendChild(tagSpan);
+          tr.appendChild(tdShift);
+
+          const alVal = res.alphaByCand[i];
+          tr.appendChild(el("td", "num", alVal !== null ? (alVal >= 0 ? "+" : "") + alVal.toFixed(4) : "—"));
+          tbody.appendChild(tr);
+        }
+
+        latestAuditObject = {
+          schema_version: "1.0.0",
+          zenodo_doi: "10.5281/zenodo.25691791",
+          n_candidates: ds.candidates.length,
+          n_judges: ds.judges.length,
+          total_decisive_votes: ds.totalVotes,
+          theorem1b_identifiability: {
+            design_rank_with_beta: res.rkWith,
+            design_cols_with_beta: res.colsWithBeta,
+            design_rank_without_beta: res.rkWithout,
+            design_cols_without_beta: res.colsWithoutBeta,
+            beta_identifiable: res.betaIdentifiable
+          },
+          beta_hat: res.betaHat,
+          delta_pos_hat: res.dposHat,
+          ranking_bd_mle: order.map((i) => ({
+            rank: rBD[i],
+            candidate: ds.candidates[i],
+            family: ds.families[ds.cCand[i]],
+            bd_mle_theta: Number(res.theta[i].toFixed(5)),
+            rc_mask_score: Number(res.rcMask[i].toFixed(5)),
+            rc_mask_rank: rMask[i],
+            rc_raw_score: Number(res.rcRaw[i].toFixed(5)),
+            rc_raw_rank: rRaw[i]
+          }))
+        };
+
+        statusEl.textContent = "Solved RC-Raw, RC-Mask, Theorem 1(b) rank audit, and line-search damped Newton BD-MLE in " + elapsed + " ms.";
+      } catch (err) {
+        statusEl.textContent = "Parse / Solver Error: " + (err && err.message ? err.message : String(err));
+      }
+    }
+
+    function initDebiaser() {
+      const box = document.getElementById("sample-buttons");
+      SAMPLE_DATASETS.forEach((s) => {
+        const b = el("button", "btn", s.label);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          document.getElementById("vote-textarea").value = s.csv;
+          executeBrowserDebiaser();
+        });
+        box.appendChild(b);
+      });
+
+      document.getElementById("btn-run-debiaser").addEventListener("click", executeBrowserDebiaser);
+
+      document.getElementById("file-upload").addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById("vote-textarea").value = String(reader.result || "");
+          executeBrowserDebiaser();
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        if (!latestAuditObject) executeBrowserDebiaser();
+        if (!latestAuditObject) return;
+        const blob = new Blob([JSON.stringify(latestAuditObject, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "peereval_browser_audit.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("vote-textarea").value = SAMPLE_DATASETS[0].csv;
+      executeBrowserDebiaser();
+    }
+
+    // =========================================================================
+    // MODULE 3: REAL-DATA & BENCHMARK PROOF EXPLORER
+    // =========================================================================
+    let currentRealTab = "ibmJudges";
+
+    function renderRealDataPanel(tabKey) {
+      currentRealTab = tabKey;
+      const spec = REAL_BENCHMARK_DATA[tabKey];
+      const buttons = document.querySelectorAll("#real-tabs button");
+      buttons.forEach((b) => {
+        b.className = b.dataset.tab === tabKey ? "btn active-tab" : "btn";
+      });
+
+      const thead = document.getElementById("real-thead");
+      const tbody = document.getElementById("real-tbody");
+      clearNode(thead);
+      clearNode(tbody);
+
+      const trH = el("tr");
+      spec.headers.forEach((hText, idx) => {
+        trH.appendChild(el("th", idx >= 2 ? "num" : null, hText));
+      });
+      thead.appendChild(trH);
+
+      for (const row of spec.rows) {
+        const tr = el("tr");
+        row.forEach((cell, idx) => {
+          const td = el("td", idx >= 2 ? "num" : null);
+          if (idx === 0 && (String(cell).includes("BD-MLE+Pos") || String(cell).includes("Pooled"))) {
+            td.appendChild(el("strong", null, cell));
+          } else {
+            td.textContent = String(cell);
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      }
+      document.getElementById("real-caption").textContent = spec.caption;
+
+      const canvas = document.getElementById("real-canvas");
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = canvas.clientWidth || 1140;
+      const cssH = 46 + spec.bars.length * 34;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.height = cssH + "px";
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 12.5px " + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = "left";
+      ctx.fillText(spec.title, 14, 20);
+
+      const padL = Math.min(285, Math.round(cssW * 0.30));
+      const padR = 86;
+      const barW = Math.max(120, cssW - padL - padR);
+      const maxVal = Math.max(...spec.bars.map((b) => Math.max(b.value, b.hi))) * 1.12 || 1;
+
+      spec.bars.forEach((b, idx) => {
+        const y = 36 + idx * 32;
+        ctx.fillStyle = "#334155";
+        ctx.font = "600 11.5px " + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "right";
+        ctx.fillText(b.label, padL - 12, y + 15);
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(padL, y + 2, barW, 18);
+
+        const wVal = Math.max(2, (b.value / maxVal) * barW);
+        ctx.fillStyle = b.color;
+        ctx.fillRect(padL, y + 2, wVal, 18);
+
+        if (b.hi > b.lo) {
+          const xLo = padL + (b.lo / maxVal) * barW;
+          const xHi = padL + (b.hi / maxVal) * barW;
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(xLo, y + 11); ctx.lineTo(xHi, y + 11);
+          ctx.moveTo(xLo, y + 6); ctx.lineTo(xLo, y + 16);
+          ctx.moveTo(xHi, y + 6); ctx.lineTo(xHi, y + 16);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 11.5px " + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "left";
+        const suffix = spec.unit === "%" ? "%" : (spec.unit === "nats" ? " nats" : "");
+        const digits = spec.unit === "%" ? 2 : 4;
+        ctx.fillText(b.value.toFixed(digits) + suffix, padL + Math.max(wVal, (b.hi / maxVal) * barW) + 8, y + 15);
+      });
+    }
+
+    function initRealDataExplorer() {
+      const tabs = [
+        { key: "ibmJudges", label: "IBM 900K Per-Judge Homophily" },
+        { key: "ibmPanels", label: "IBM 900K Asymmetric Panels" },
+        { key: "holdout", label: "Holdout 4,196 Votes (K=n=7)" },
+        { key: "stressAndLimits", label: "Monte Carlo & Honest Limits" }
+      ];
+      const box = document.getElementById("real-tabs");
+      for (const t of tabs) {
+        const b = el("button", "btn", t.label);
+        b.type = "button";
+        b.dataset.tab = t.key;
+        b.addEventListener("click", () => renderRealDataPanel(t.key));
+        box.appendChild(b);
+      }
+      renderRealDataPanel("ibmJudges");
+    }
+
+    window.addEventListener("resize", () => {
+      updateSimulator();
+      renderRealDataPanel(currentRealTab);
+    });
+
+    initSimulator();
+    initDebiaser();
+    initRealDataExplorer();
+  </script>
+</body>
+</html>

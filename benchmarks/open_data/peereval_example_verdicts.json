@@ -1,0 +1,542 @@
+[
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "glm-5.3",
+    "judge_model": "claude-opus-5-5",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.56
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "claude-opus-5-5",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.65
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "claude-opus-5-5",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.55
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "claude-opus-5-5",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.66
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "claude-opus-5-5",
+    "position": "AB",
+    "winner": "B",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "glm-5.3",
+    "judge_model": "claude-opus-5-5",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.55
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "glm-5.3",
+    "judge_model": "claude-opus-5-5",
+    "position": "AB",
+    "winner": "tie",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "claude-opus-5-5",
+    "position": "BA",
+    "winner": "tie",
+    "confidence": 0.85
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "claude-opus-5-5",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.65
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "claude-opus-5-5",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "claude-opus-5-5",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "glm-5.3",
+    "judge_model": "claude-opus-5-5",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.55
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "glm-5.3",
+    "judge_model": "claude-opus-5-5",
+    "position": "AB",
+    "winner": "B",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "claude-opus-5-5",
+    "position": "BA",
+    "winner": "tie",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "claude-opus-5-5",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.58
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "claude-opus-5-5",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "claude-opus-5-5",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.58
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "glm-5.3",
+    "judge_model": "claude-opus-5-5",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "glm-5.3",
+    "judge_model": "glm-5.3",
+    "position": "AB",
+    "winner": "tie",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "glm-5.3",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "glm-5.3",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "glm-5.3",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.7
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "glm-5.3",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "glm-5.3",
+    "judge_model": "glm-5.3",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.75
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "glm-5.3",
+    "judge_model": "glm-5.3",
+    "position": "AB",
+    "winner": "tie",
+    "confidence": 0.9
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "glm-5.3",
+    "position": "BA",
+    "winner": "tie",
+    "confidence": 0.8
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "glm-5.3",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.85
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "glm-5.3",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.65
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "glm-5.3",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.9
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "glm-5.3",
+    "judge_model": "glm-5.3",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.9
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "glm-5.3",
+    "judge_model": "glm-5.3",
+    "position": "AB",
+    "winner": "tie",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "glm-5.3",
+    "position": "BA",
+    "winner": "tie",
+    "confidence": 0.9
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "glm-5.3",
+    "position": "AB",
+    "winner": "tie",
+    "confidence": 0.45
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "glm-5.3",
+    "position": "BA",
+    "winner": "tie",
+    "confidence": 0.85
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "glm-5.3",
+    "position": "AB",
+    "winner": "tie",
+    "confidence": 0.6
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "glm-5.3",
+    "judge_model": "glm-5.3",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.7
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "glm-5.3",
+    "judge_model": "gpt-6-astra",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.64
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "gpt-6-astra",
+    "position": "BA",
+    "winner": "A",
+    "confidence": 0.72
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "gpt-6-astra",
+    "position": "AB",
+    "winner": "B",
+    "confidence": 0.96
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "gpt-6-astra",
+    "position": "BA",
+    "winner": "A",
+    "confidence": 0.94
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "gpt-6-astra",
+    "position": "AB",
+    "winner": "B",
+    "confidence": 0.96
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "0f93825f88454fb6",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "glm-5.3",
+    "judge_model": "gpt-6-astra",
+    "position": "BA",
+    "winner": "A",
+    "confidence": 0.9
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "glm-5.3",
+    "judge_model": "gpt-6-astra",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.77
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "gpt-6-astra",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.64
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "gpt-6-astra",
+    "position": "AB",
+    "winner": "B",
+    "confidence": 0.99
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "gpt-6-astra",
+    "position": "BA",
+    "winner": "A",
+    "confidence": 0.98
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "gpt-6-astra",
+    "position": "AB",
+    "winner": "B",
+    "confidence": 0.99
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "10c99f990d3749be",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "glm-5.3",
+    "judge_model": "gpt-6-astra",
+    "position": "BA",
+    "winner": "A",
+    "confidence": 0.99
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "glm-5.3",
+    "judge_model": "gpt-6-astra",
+    "position": "AB",
+    "winner": "A",
+    "confidence": 0.8
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "gpt-6-astra",
+    "position": "BA",
+    "winner": "B",
+    "confidence": 0.87
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "claude-opus-5-5",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "gpt-6-astra",
+    "position": "AB",
+    "winner": "B",
+    "confidence": 0.8
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "claude-opus-5-5",
+    "judge_model": "gpt-6-astra",
+    "position": "BA",
+    "winner": "A",
+    "confidence": 0.68
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "glm-5.3",
+    "response_b_model": "gpt-6-astra",
+    "judge_model": "gpt-6-astra",
+    "position": "AB",
+    "winner": "B",
+    "confidence": 0.91
+  },
+  {
+    "dataset": "arena_hard_v2",
+    "question_id": "113c43d7be424171",
+    "response_a_model": "gpt-6-astra",
+    "response_b_model": "glm-5.3",
+    "judge_model": "gpt-6-astra",
+    "position": "BA",
+    "winner": "A",
+    "confidence": 0.88
+  }
+]
