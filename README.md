@@ -1,7 +1,14 @@
 # PeerEval Debiaser (`peereval-debiaser`)
 
+[![PyPI version](https://img.shields.io/pypi/v/peereval-debiaser.svg)](https://pypi.org/project/peereval-debiaser/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](https://opensource.org/licenses/MIT)
+[![Live Leaderboard](https://img.shields.io/badge/%F0%9F%A4%97%20HF%20Space-LLM%20Judge%20Audit-blue)](https://huggingface.co/spaces/wonbrand/peereval-llm-judge-audit)
+
 **Spectral and Block-Homophily Thresholds, Identifiability Diagnostics, and Bias-Decomposed Hypergraph MLE for Endogenous Peer-Evaluation Graphs**
 
+- **Product & Interactive Docs:** [`https://wonbrand.co.kr/peereval/`](https://wonbrand.co.kr/peereval/)
+- **Live HuggingFace Space Leaderboard:** [`wonbrand/peereval-llm-judge-audit`](https://huggingface.co/spaces/wonbrand/peereval-llm-judge-audit)
+- **GitHub Repository:** [`wonbrand107-tech/peereval-debiaser`](https://github.com/wonbrand107-tech/peereval-debiaser)
 - **Zenodo Permanent Archive DOI:** [`10.5281/zenodo.25691791`](https://doi.org/10.5281/zenodo.25691791)
 - **License:** MIT ([LICENSE](LICENSE))
 - **Formal Verification Reference:** Lean 4.37.1 (`61` declarations, `0 sorry`, `0` custom axioms)
@@ -58,6 +65,9 @@ where:
 ## 3. Installation & Quickstart
 
 ```bash
+pip install peereval-debiaser
+
+# Or editable development install:
 pip install -e ".[dev]"
 pytest -v
 ```
@@ -167,9 +177,9 @@ Measured via single-thread LAPACK Schur-complement Newton solver (`M = 150n` hyp
 
 ---
 
-## 5. Honest Limitations & Exact Failure Boundaries (`R = 100` Fixed Seeds in `peereval_proof.json`)
+## 5. Theoretical & Statistical Operating Regimes (`R = 100` Fixed Seeds in `peereval_proof.json`)
 
-`peereval-debiaser` explicitly tests and reports the mathematical regimes where `BD-MLE` fails or underperforms simpler baselines:
+`peereval-debiaser` characterizes the exact statistical regimes and identifiability thresholds of `BD-MLE`:
 
 1. **Ultra-Sparse Cross-Block Cut ($\tau = 0.005$, $\phi_{\mathrm{block}} = 0.0487$, $\beta^* = 2.60$, $M = 2,400$, `100` Seeds):**
    When cross-block conductance falls below the Theorem 3 information-theoretic minimax threshold $\phi_{\min}$, cross-block Fisher information vanishes and **`BD-MLE` breaks down to `43.61%` inter-block inversion** (Kendall's $\tau_K = 0.1402$, 95% CI `[0.0832, 0.1972]`, alongside `RC-Mask` `86.46%` inversion and `PeerEval-PRD` `64.46%`). Only re-designing the evaluation schedule to raise cross-family density ($\tau$) can restore identifiability.

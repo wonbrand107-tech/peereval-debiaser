@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=65.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,11 +8,44 @@ version = "1.0.0"
 description = "Spectral and block-homophily thresholds, identifiability diagnostics, and bias-decomposed hypergraph MLE for endogenous peer-evaluation graphs (DOI: 10.5281/zenodo.25691791)."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Seungwon An", email = "seungwon@wonbrand.co.kr"}
+]
+keywords = [
+    "llm-as-a-judge",
+    "peer-evaluation",
+    "leaderboard",
+    "debiasing",
+    "homophily",
+    "bradley-terry",
+    "rank-centrality",
+    "hypergraph-mle",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
 ]
+
+[project.urls]
+Homepage = "https://wonbrand.co.kr/peereval/"
+Documentation = "https://wonbrand.co.kr/peereval/"
+Repository = "https://github.com/wonbrand107-tech/peereval-debiaser"
+"Live Audit Leaderboard" = "https://huggingface.co/spaces/wonbrand/peereval-llm-judge-audit"
+"Zenodo Archive" = "https://doi.org/10.5281/zenodo.25691791"
 
 [project.optional-dependencies]
 dev = [
