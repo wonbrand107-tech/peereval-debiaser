@@ -616,3 +616,28 @@ def test_docs_and_demo_verbatim_sync_with_proof_json() -> None:
     for st in stale_tokens:
         assert st not in readme, f"Stale non-JSON number {st!r} found in README.md"
         assert st not in demo, f"Stale non-JSON number {st!r} found in demo/index.html"
+
+
+def test_numeric_model_id_winner_parsing_and_matrix_beta_gauge_invariance() -> None:
+    # 1. Numeric model IDs '0' and '1' must match exact candidate names BEFORE generic '1'/'0' aliases.
+    records = [
+        {"judge": "j1", "model_a": "0", "model_b": "1", "winner": "1"},
+        {"judge": "j1", "model_a": "0", "model_b": "1", "winner": "1"},
+        {"judge": "j2", "model_a": "0", "model_b": "1", "winner": "0"},
+    ]
+    ds = parse_vote_records(records)
+    idx0 = ds.candidates.index("0")
+    idx1 = ds.candidates.index("1")
+    w_raw, c_raw, _, _ = aggregate_pairwise_matrices(ds.tr_i, ds.tr_j, ds.tr_k, ds.tr_w, ds.tr_n, len(ds.candidates))
+    assert c_raw[idx0, idx1] == pytest.approx(3.0)
+    assert w_raw[idx1, idx0] == pytest.approx(2.0), "winner='1' must credit model_b='1', not model_a='0'"
+    assert w_raw[idx0, idx1] == pytest.approx(1.0), "winner='0' must credit model_a='0', not model_b='1'"
+
+    # 2. Matrix-BD-MLE scalar beta must be gauge-invariant under the zero-anchored last column B[:, K-1] == 0.
+    sizes = [6, 6, 6, 6]
+    n, c, theta, alpha = build_sbm_peer_environment(sizes, [0.30, 0.10, -0.10, -0.30])
+    rng = np.random.default_rng(20270102)
+    obs = draw_hypergraph_outcomes(rng, c, theta, alpha, beta=1.00, p_in=0.75, tau_ratio=0.40, total_comparisons=18000)
+    res_mbd = fit_matrix_bd_mle(obs["tr_i"], obs["tr_j"], obs["tr_k"], obs["tr_w"], obs["tr_n"], c, K=4)
+    assert res_mbd.beta is not None
+    assert abs(res_mbd.beta - 1.00) < 0.15, f"Expected gauge-invariant beta~1.00, got {res_mbd.beta:.4f}"

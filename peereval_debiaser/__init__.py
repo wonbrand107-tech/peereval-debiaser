@@ -47,7 +47,7 @@ from .estimators import (
     top_k_recall,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __doi__ = "10.5281/zenodo.25691791"
 
 __all__ = [

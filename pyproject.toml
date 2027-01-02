@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "peereval-debiaser"
-version = "1.0.0"
+version = "1.0.1"
 description = "Spectral and block-homophily thresholds, identifiability diagnostics, and bias-decomposed hypergraph MLE for endogenous peer-evaluation graphs (DOI: 10.5281/zenodo.25691791)."
 readme = "README.md"
 requires-python = ">=3.10"

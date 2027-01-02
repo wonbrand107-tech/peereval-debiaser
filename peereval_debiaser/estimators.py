@@ -336,9 +336,14 @@ def parse_vote_records(
             if row.get("winner") is not None
             else (row.get("preference") if row.get("preference") is not None else row.get("verdict", ""))
         ).strip()
-        if verdict in ("A", "A>B", "A>>B", "model_a", "1", ma):
+        # Match exact candidate names FIRST so numeric model IDs like '0'/'1' never collide with alias codes.
+        if verdict == ma:
             win_a = 1.0
-        elif verdict in ("B", "B>A", "B>>A", "model_b", "0", mb):
+        elif verdict == mb:
+            win_a = 0.0
+        elif verdict in ("A", "A>B", "A>>B", "model_a", "1"):
+            win_a = 1.0
+        elif verdict in ("B", "B>A", "B>>A", "model_b", "0"):
             win_a = 0.0
         else:
             # Skip ties / invalid verdicts in strict binary logistic models
@@ -1162,10 +1167,21 @@ def fit_matrix_bd_mle(
     for a in range(K_eff):
         B_mat[a, : K_eff - 1] = b_vec[a * (K_eff - 1) : (a + 1) * (K_eff - 1)]
 
+    # Gauge-invariant mean same-family vs cross-family excess across all K_eff rows
+    # (invariant to the zero-anchored reference column B_mat[:, K_eff - 1] == 0).
+    if K_eff >= 2:
+        row_homophily = [
+            float(B_mat[a, a] - np.mean([B_mat[a, b] for b in range(K_eff) if b != a]))
+            for a in range(K_eff)
+        ]
+        beta_scalar = float(np.mean(row_homophily))
+    else:
+        beta_scalar = 0.0
+
     return BDMLEResult(
         theta=th,
         alpha=al,
-        beta=float(np.mean(np.diag(B_mat))),
+        beta=beta_scalar,
         delta_pos=None,
         B_matrix=B_mat,
         nll=float(sol.fun),
